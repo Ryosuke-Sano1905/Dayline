@@ -1,0 +1,26 @@
+# macOS and editor files
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+*.log
+
+# Local configuration and signing credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.p8
+*.mobileprovision
+
+# Dependencies and local build output
+node_modules/
+dist/
+_site/
+
+# Dayline backups may contain personal schedules and travel details
+Dayline-*.json
+/calendar_app/backups/
