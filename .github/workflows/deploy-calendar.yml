@@ -1,0 +1,49 @@
+name: Deploy Dayline to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - calendar_app/index.html
+      - .github/workflows/deploy-calendar.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dayline-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage only the standalone app
+        run: |
+          test -s calendar_app/index.html
+          test ! -L calendar_app/index.html
+          mkdir _site
+          cp calendar_app/index.html _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
